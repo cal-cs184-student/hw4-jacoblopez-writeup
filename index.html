@@ -1,5 +1,6 @@
 <html>
 	<head>
+		<meta charset="utf-8">
 		<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=default'></script>
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 		<style>
@@ -28,82 +29,298 @@
 	<body>
 		<div class="container">
 		<h1>CS184/284A Fall 2026 Homework 4 Write-Up</h1>
-		<div style="text-align: center;">Names: </div>
+		<div style="text-align: center;">Names: Jacob Lopez</div>
 
 		<br>
 
-		Link to webpage: (TODO) <a href="https://cs184.eecs.berkeley.edu/fa26">cs184.eecs.berkeley.edu/fa26</a>
+		Link to webpage: <a href="https://cal-cs184-student.github.io/hw4-jacoblopez-writeup/">https://cal-cs184-student.github.io/hw4-jacoblopez-writeup/</a>
 
 		<br>
 
-		Link to GitHub repository: (TODO) <a href="https://cs184.eecs.berkeley.edu/fa26">cs184.eecs.berkeley.edu/fa26</a>
-
-		<figure>
-			<img src="assets/clothsim.png" alt="Cloth draped over sphere" style="width:70%"/>
-			<figcaption>You can add images with captions!</figcaption>
-		</figure>
-
-		<!--
-		We've already added one heading per part, to make your write-up as navigable when grading. Please fit your write-up within these sections!
-		-->
+		Link to GitHub repository: <a href="https://github.com/cal-cs184-student/hw4-jacoblopez">https://github.com/cal-cs184-student/hw4-jacoblopez</a>
 
 		<h2>Overview</h2>
-		Give a high-level overview of what you implemented in this homework. Think about what you've built as a whole. Share your thoughts on what interesting things you've learned from completing the homework.
 
+		<p>I modeled the cloth with point masses and springs, then used the moving grid as a triangle mesh for shading. The two-pin scene made the relationship between stiffness and density clear. Increasing the density gave me almost the same crease below the pins as lowering the spring constant. One increases the mass and the other reduces the restoring force. Both make the cloth harder to pull back into shape.</p>
 		<h2>Part 1: Masses and springs</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-		<p>Here is an example 2x2 gridlike structure using an HTML table. Each <b>tr</b> is a row and each <b>td</b> is a column in that row. You might find this useful for framing and showing your result images in an organized fashion.</p>
+		<p>For a sheet of width W and height H, I spaced Nₓ columns and Nᵧ rows evenly along the two edges. Column i and row j give the coordinates</p>
+		<div style="text-align: center; font: 1.16em Times, serif;"><i>u</i> = <i>iW</i> / (<i>N</i><sub>x</sub> − 1), &emsp; <i>v</i> = <i>jH</i> / (<i>N</i><sub>y</sub> − 1).</div>
+		<p>There’s one fewer interval than there are points along each edge. Using the number of intervals puts the last point at (W, H). The horizontal grid starts at (u, 1, v). For the vertical grid, I use (u, v, ε), with a random depth offset of up to 0.001 in either direction so the sheet can buckle.</p>
+		<p>The point at (i, j) has index jNₓ + i. I reserve space for all the points so adding a row won’t invalidate the pointers stored in the springs. The initial distance between endpoints sets the rest length. Points listed as pins stay fixed.</p>
+		<p style="break-before: page;">In pinned2.json, two corners of the 50 × 50 grid are pinned. The left view looks like a single set of squares even though two spring types are enabled. Structural springs join neighbors and bending springs skip one point along the same line. Shearing springs give the X in each square, which is easier to see in the close-ups.</p>
 		<div style="display: flex; flex-direction: column; align-items: center;">
-			<table style="width: 100%; text-align: center; border-collapse: collapse;">
-			  <tr>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/1_grid.png" alt="No shearing">
+				  <figcaption>No shearing</figcaption>
 				</td>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/1_shear.png" alt="Shearing only">
+				  <figcaption>Shearing only</figcaption>
 				</td>
-			  </tr>
-			  <tr>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
-				</td>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/1_all.png" alt="All springs">
+				  <figcaption>All springs</figcaption>
 				</td>
 			  </tr>
 			</table>
 		</div>
-
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/1_grid_detail.png" alt="Structural and bending springs overlap">
+				  <figcaption>Structural and bending springs overlap</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/1_shear_detail.png" alt="Crossed diagonals">
+				  <figcaption>Crossed diagonals</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/1_all_detail.png" alt="Grid with both diagonals">
+				  <figcaption>Grid with both diagonals</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
 		<h2>Part 2: Simulation via numerical integration</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+		<p>I divide the cloth’s mass evenly among the points, giving m = ρWH / (NₓNᵧ) for density ρ. Each point gets a force m<b>g</b> from gravity. An enabled spring applies equal and opposite forces to its endpoints according to Hooke’s law.</p>
+		<div style="text-align: center; font: 1.16em Times, serif;"><b>F</b><sub>a</sub> = <i>k</i>(ℓ − ℓ₀) <b>e</b><sub>ab</sub>, &emsp; <b>F</b><sub>b</sub> = −<b>F</b><sub>a</sub>.</div>
+		<p>Here, <b>e</b><sub>ab</sub> is a unit vector from a to b. If the current length ℓ exceeds the rest length ℓ₀, the spring pulls inward. If it’s shorter, the force reverses. I use kₛ for structural and shearing springs and 0.2kₛ for bending.</p>
+		<p style="break-before: page;">In Verlet integration, <b>x</b> − <b>x</b><sub>prev</sub> gives the displacement over the last substep. For a free point, I remove a fraction d for damping and add the contribution from the net force <b>F</b>.</p>
+		<div style="text-align: center; font: 1.16em Times, serif;"><b>x</b><sub>new</sub> = <b>x</b> + (1 − <i>d</i>) (<b>x</b> − <b>x</b><sub>prev</sub>) + (<b>F</b> / <i>m</i>) Δ<i>t</i>²</div>
+		<p>At 90 frames/s and 30 substeps per frame, Δt = 1/2700 s. After collisions, I correct any stretch beyond 1.1ℓ₀. Each free end moves inward by half the excess. If one end is pinned, the other moves the full amount.</p>
+		<p>I changed one setting per run in pinned2.json. The middle view uses the defaults of kₛ = 5,000, density 150 and damping 0.2%.</p>
+		<p>At low kₛ, the cloth stretches on the way down and settles with a deep crease below the pins. At high kₛ, the top edge barely sags. At 4 s, the lowest point is 1.14, 1.08 and 1.02 units below the pins, from left to right.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_soft360.png" alt="kₛ = 500">
+				  <figcaption>kₛ = 500</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_base360.png" alt="kₛ = 5,000">
+				  <figcaption>kₛ = 5,000</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_stiff360.png" alt="kₛ = 50,000">
+				  <figcaption>kₛ = 50,000</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p>Density makes little difference at first since m<b>g</b>/m = <b>g</b>. Once the springs stretch, the same force accelerates a lighter point more. At 4 s, the light sheet hangs higher and the heavy sheet has the deeper crease. Scene densities are ten times the GUI values.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_light360.png" alt="Density 30">
+				  <figcaption>Density 30</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_base360.png" alt="Density 150">
+				  <figcaption>Density 150</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_heavy360.png" alt="Density 750">
+				  <figcaption>Density 750</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p style="break-before: page;">From the side, the free edge shows how much of the first swing is left. At 0.7 s, it’s already past vertical with 0.02% damping. At the default 0.2%, it’s on the way down. At 1%, the cloth is still nearly horizontal.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_low63.png" alt="0.02% damping">
+				  <figcaption>0.02% damping</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_base63.png" alt="0.2% damping">
+				  <figcaption>0.2% damping</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/2_high63.png" alt="1% damping">
+				  <figcaption>1% damping</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p>The default settled sooner than either extreme. At 4 s, the low-damping cloth was still swinging and the high-damping cloth was still descending. Once the sheet stops moving, the displacement from the previous step is zero, so damping drops out of the update.</p>
+		<p>Pinning all four corners leaves the middle of each edge free to bow inward. The center settles 0.26 units below the pins.</p>
+		<figure style="break-inside: avoid;"><img style="width:100%" src="assets/2_pinned4.png" alt="pinned4.json at rest after 5 s with default settings."><figcaption>pinned4.json at rest after 5 s with default settings.</figcaption></figure>
+		<h2 style="break-before: page;">Part 3: Handling collisions with other objects</h2>
+		<p>I handle friction f the same way for both objects. Starting from the previous position <b>p</b>, the point moves a fraction 1 − f of the way to the contact target <b>q</b>.</p>
+		<div style="text-align: center; font: 1.16em Times, serif;"><b>x</b><sub>new</sub> = <b>p</b> + (1 − <i>f</i>) (<b>q</b> − <b>p</b>).</div>
+		<p>For a sphere of radius r and center <b>c</b>, I check if the predicted position <b>x</b> satisfies ‖<b>x</b> − <b>c</b>‖ ≤ r. I project it out to radius r along <b>x</b> − <b>c</b>. At the center, I use the previous radial direction.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/3_sphere500_630.png" alt="kₛ = 500">
+				  <figcaption>kₛ = 500</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/3_sphere5000_630.png" alt="kₛ = 5,000">
+				  <figcaption>kₛ = 5,000</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/3_stiff1260.png" alt="kₛ = 50,000">
+				  <figcaption>kₛ = 50,000</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p>In sphere.json, the difference is clearest along the hem. At kₛ = 500, narrow pleats hang close to the sides. At the default 5,000, the folds widen. At 50,000, the corners flare out. The lowest y values are −0.26, −0.23 and −0.20. The stiff folds were still shifting at 7 s, so I waited until 14 s for the last view.</p>
+		<p>For a plane through <b>a</b> with unit normal <b>n</b>, I compare the signed distance (<b>x</b> − <b>a</b>) · <b>n</b> at both ends of the step. On contact or a change of sign, I project the point onto the plane and offset the target by 0.0001 toward the side it came from.</p>
+		<figure style="break-inside: avoid;"><img style="width:70%" src="assets/3_plane.png" alt="The blue cloth lies flat at rest in plane.json."><figcaption>The blue cloth lies flat at rest in plane.json.</figcaption></figure>
+		<h2 style="break-before: page;">Part 4: Handling self-collisions</h2>
+		<p>A fold brings distant rows together. After integration, I group points into boxes of width w = 3W/Nₓ, height h = 3H/Nᵧ and depth t = max(w, h). I floor x/w, y/h and z/t and hash the three indices.</p>
+		<p>For each free point, I check its neighbors in the same box. If the distance r is less than twice the thickness τ, the push is</p>
+		<div style="text-align: center; font: 1.16em Times, serif;">Δ<b>x</b> = (2τ − <i>r</i>) <b>e</b>,</div>
+		<p>where <b>e</b> is a unit vector away from the neighbor. I average the corrections and apply 1/30 of that average per substep. Limiting the search to one box saves distance checks but can miss pairs across a box boundary.</p>
+		<p>In selfCollision.json, the bottom doubles back while the top is still falling. At 0.22 s, 17 nonadjacent pairs are already within 2τ. The colors show changes in the surface normal. The last view looks down on the pile.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_base20.png" alt="At 0.22 s, the first folds touch.">
+				  <figcaption>At 0.22 s, the first folds touch.</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_base45.png" alt="At 0.50 s, layers stack near the floor.">
+				  <figcaption>At 0.50 s, layers stack near the floor.</figcaption>
+				</td>
+			  </tr>
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_base72.png" alt="At 0.80 s, the top folds over the stack.">
+				  <figcaption>At 0.80 s, the top folds over the stack.</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_base270.png" alt="By 3 s, the pile has spread and slowed.">
+				  <figcaption>By 3 s, the pile has spread and slowed.</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p style="break-before: page;">I compared the folds at 0.50 s. By then, several layers had met near the floor, but enough of the sheet was still upright to see how far it had fallen. The default peak height was 0.45.</p>
+		<p>With density fixed at 150, the soft sheet wrinkles in short, uneven bands near the bottom. At kₛ = 50,000, the folds extend farther across the sheet. Its highest point is 0.53 units above the floor compared with 0.41 at kₛ = 500.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_soft45.png" alt="kₛ = 500">
+				  <figcaption>kₛ = 500</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_stiff45.png" alt="kₛ = 50,000">
+				  <figcaption>kₛ = 50,000</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p>At kₛ = 5,000, increasing density has the opposite effect. The light sheet has broad folds and reaches 0.49. The heavy sheet bunches up closer to the floor and reaches 0.43. Once the bottom hits, the springs have more mass above them to slow down.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_light45.png" alt="Density 37.5">
+				  <figcaption>Density 37.5</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/4_heavy45.png" alt="Density 600">
+				  <figcaption>Density 600</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<h2 style="break-before: page;">Part 5: Shaders</h2>
+		<p>A shader program tells the GPU where to draw the mesh and how to color it. The vertex shader projects the vertices and passes along their world positions, normals, tangents and UV coordinates. The rasterizer interpolates those values across each triangle. The fragment shader uses them to look up a texture or calculate the lighting.</p>
+		<p>In Blinn–Phong shading, ambient light alone makes the sphere look like a solid disk. Diffuse light gives it a gradual change in brightness as the normal <b>n</b> turns away from the light. The highlight is brightest where <b>n</b> aligns with the halfway vector</p>
+		<div style="text-align: center; font: 1.16em Times, serif;"><b>h</b> = (<b>l</b> + <b>v</b>) / ‖<b>l</b> + <b>v</b>‖</div>
+		<p>Here, <b>l</b> and <b>v</b> are unit directions toward the light and camera. Diffuse scales with max(0, <b>n</b> · <b>l</b>) and specular with max(0, <b>n</b> · <b>h</b>)<sup>48</sup>. The exponent keeps the bright spot small. Both terms fall off as 1/r² with distance r to the light. The last view adds all three.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/5_pambient128.png" alt="Ambient only">
+				  <figcaption>Ambient only</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/5_pdiffuse128.png" alt="Diffuse only">
+				  <figcaption>Diffuse only</figcaption>
+				</td>
+			  </tr>
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/5_pspecular128.png" alt="Specular only">
+				  <figcaption>Specular only</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/5_phong128.png" alt="Full Blinn–Phong">
+				  <figcaption>Full Blinn–Phong</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p style="break-before: page;">My sun and waves texture replaces texture_1.png. The border curves between the pins because the shader samples the image at the cloth’s interpolated UV coordinates.</p>
+		<figure style="break-inside: avoid;"><img style="width:55%" src="assets/5_cloth_texture.png" alt="Sun and waves on the pinned cloth."><figcaption>Sun and waves on the pinned cloth.</figcaption></figure>
+		<p>For the mirror, I reflect the camera ray <b>i</b> about the unit normal <b>n</b> and sample the cubemap in direction <b>r</b>.</p>
+		<div style="text-align: center; font: 1.16em Times, serif;"><b>r</b> = <b>i</b> − 2(<b>i</b> · <b>n</b>) <b>n</b></div>
 
-		<h2>Part 3: Handling collisions with other objects</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-		<h2>Part 4: Handling self-collisions</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-		<h2>Part 5: Shaders</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-		<h2>(Optional) Part 6: Extra Credit - Additional cloth simulation features!</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-		
-		<h2>Additional Notes (please remove)</h2>
-		<ul>
-			<li>You can also add code if you'd like as so: <code>code code code</code></li>
-			<li>If you'd like to add math equations, 
-				<ul>
-					<li>You can write inline equations like so: \( a^2 + b^2 = c^2 \)</li>
-					<li>You can write display equations like so: \[ a^2 + b^2 = c^2 \]</li>
-				</ul>
-			</li>
-		</ul>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/5_cloth_mirror.png" alt="The folds bend the horizon.">
+				  <figcaption>The folds bend the horizon.</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:100%" src="assets/5_mirror128.png" alt="The horizon wraps around the sphere.">
+				  <figcaption>The horizon wraps around the sphere.</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p>Bump and displacement share my dotted height map in place of texture_2.png. Height changes one texel apart in U and V tilt the shading normal. The height and normal scales are 0.1 and 32.</p>
+		<figure style="break-inside: avoid;"><img style="width:62%" src="assets/5_cloth_bump.png" alt="Bump mapping on cloth"><figcaption>Bump mapping on cloth</figcaption></figure>
+		<p style="break-before: page;">The dots on the cloth catch the light, but the edge stays smooth. Bump mapping changes the normal per fragment. Displacement also moves each vertex along its original normal by an amount set by the height H at its UV coordinates.</p>
+		<div style="text-align: center; font: 1.16em Times, serif;"><b>p</b>′ = <b>p</b> + 0.1 <i>H</i>(<i>u</i>, <i>v</i>) <b>n</b></div>
+		<p>The top row uses <code>-o 16 -a 16</code> and the second uses <code>-o 128 -a 128</code>.</p>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:80%" src="assets/5_bump16.png" alt="Bump (16 × 16)">
+				  <figcaption>Bump (16 × 16)</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:80%" src="assets/5_displacement16.png" alt="Displacement (16 × 16)">
+				  <figcaption>Displacement (16 × 16)</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse; table-layout: fixed;">
+			  <tr style="break-inside: avoid;">
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:80%" src="assets/5_bump128.png" alt="Bump (128 × 128)">
+				  <figcaption>Bump (128 × 128)</figcaption>
+				</td>
+				<td style="text-align: center; vertical-align: top; padding: 4px;">
+				  <img width="400" style="max-width:80%" src="assets/5_displacement128.png" alt="Displacement (128 × 128)">
+				  <figcaption>Displacement (128 × 128)</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+		<p>At 16 × 16, the bump pattern is visible even on the flat facets. Displacement misses peaks between vertices. At 128 × 128, the difference shows up along the rim. It’s round with bump mapping and follows the peaks with displacement. I didn’t add an optional custom shader.</p>
+		<p style="break-inside: avoid;">I used OpenAI Codex to verify results against the assignment requirements, catch bugs through code review and testing, and check that my design and architecture aligned with the course content. Codex also generated the simulator and shader code, created the textures, ran the comparisons, captured the screenshots and helped draft, format and style this report.</p>
 		</div>
 	</body>
 </html>
